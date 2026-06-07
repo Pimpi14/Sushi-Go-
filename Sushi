@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sushi Go! Score Tracker 🍣</title>
+    <!-- Tailwind CSS para un diseño espectacular -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background-color: #fefae0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+    </style>
+</head>
+<body class="p-4 max-w-lg mx-auto text-slate-800">
+
+    <!-- Encabezado -->
+    <header class="text-center my-6 bg-amber-100 border-4 border-orange-400 rounded-3xl p-4 shadow-md">
+        <h1 class="text-3xl font-black text-orange-600 tracking-wider">SUSHI GO!</h1>
+        <p class="text-sm font-bold text-emerald-700 font-mono mt-1">✨ Contador de Puntuación ✨</p>
+    </header>
+
+    <!-- Añadir Jugador -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-200 mb-6">
+        <label class="block text-sm font-black text-orange-700 mb-2">AÑADIR JUGADOR:</label>
+        <div class="flex gap-2">
+            <input type="text" id="playerName" placeholder="Nombre del jugador..." 
+                   class="flex-1 px-4 py-2 border-2 border-amber-200 rounded-xl focus:outline-none focus:border-orange-400 font-medium">
+            <button onclick="addPlayer()" 
+                    class="bg-emerald-500 hover:bg-emerald-600 text-white font-black px-4 py-2 rounded-xl transition shadow-sm active:scale-95">
+                + ¡Listo!
+            </button>
+        </div>
+    </div>
+
+    <!-- Lista de Jugadores -->
+    <div id="playersContainer" class="space-y-4"></div>
+
+    <!-- Botón de Calcular -->
+    <div class="mt-6">
+        <button onclick="calculateScores()" 
+                class="w-full bg-orange-500 hover:bg-orange-600 text-white text-lg font-black py-4 rounded-2xl shadow-md transition transform active:scale-95 tracking-wide">
+            🍣 CALCULAR PUNTUACIÓN FINAL 🍣
+        </button>
+    </div>
+
+    <!-- Resultados -->
+    <div id="results" class="mt-6 hidden bg-emerald-50 border-4 border-emerald-400 rounded-2xl p-4 shadow-md">
+        <h2 class="text-xl font-black text-emerald-800 text-center mb-3">🏆 ¡RESULTADOS FINALES! 🏆</h2>
+        <div id="rankingList" class="space-y-2 font-bold text-slate-700"></div>
+    </div>
+
+    <script>
+        let players = [];
+
+        function addPlayer() {
+            const nameInput = document.getElementById('playerName');
+            const name = nameInput.value.trim();
+            
+            if (!name) return;
+
+            const player = {
+                id: Date.now(),
+                name: name,
+                r1: 0,
+                r2: 0,
+                r3: 0,
+                puddings: 0,
+                puddingPoints: 0,
+                total: 0
+            };
+
+            players.push(player);
+            nameInput.value = '';
+            renderPlayers();
+        }
+
+        function removePlayer(id) {
+            players = players.filter(p => p.id !== id);
+            renderPlayers();
+            document.getElementById('results').classList.add('hidden');
+        }
+
+        function updateValue(id, field, value) {
+            const player = players.find(p => p.id === id);
+            if (player) {
+                player[field] = parseInt(value) || 0;
+            }
+        }
+
+        function renderPlayers() {
+            const container = document.getElementById('playersContainer');
+            container.innerHTML = '';
+
+            if (players.length === 0) {
+                container.innerHTML = '<p class="text-center text-slate-400 font-medium italic py-4">Agrega jugadores para empezar la partida...</p>';
+                return;
+            }
+
+            players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = "bg-white border-2 border-amber-100 rounded-2xl p-4 shadow-sm relative";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3 border-b border-slate-100 pb-2">
+                        <span class="text-lg font-black text-orange-600">${player.name}</span>
+                        <button onclick="removePlayer(${player.id})" class="text-rose-400 hover:text-rose-600 text-sm font-bold">❌ Quitar</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold text-slate-500">
+                        <div>
+                            <label class="block mb-1 text-slate-600">Ronda 1</label>
+                            <input type="number" value="${player.r1}" oninput="updateValue(${player.id}, 'r1', this.value)" 
+                                   class="w-full text-center bg-amber-50/50 p-2 border border-amber-200 rounded-lg font-bold text-base focus:outline-none focus:border-orange-400">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-slate-600">Ronda 2</label>
+                            <input type="number" value="${player.r2}" oninput="updateValue(${player.id}, 'r2', this.value)" 
+                                   class="w-full text-center bg-amber-50/50 p-2 border border-amber-200 rounded-lg font-bold text-base focus:outline-none focus:border-orange-400">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-slate-600">Ronda 3</label>
+                            <input type="number" value="${player.r3}" oninput="updateValue(${player.id}, 'r3', this.value)" 
+                                   class="w-full text-center bg-amber-50/50 p-2 border border-amber-200 rounded-lg font-bold text-base focus:outline-none focus:border-orange-400">
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-emerald-700">🍮 Púdins</label>
+                            <input type="number" value="${player.puddings}" oninput="updateValue(${player.id}, 'puddings', this.value)" 
+                                   class="w-full text-center bg-emerald-50 p-2 border border-emerald-200 rounded-lg font-bold text-base text-emerald-800 focus:outline-none focus:border-emerald-400">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function calculateScores() {
+            if (players.length === 0) return;
+
+            // Reiniciar puntos de púdins
+            players.forEach(p => p.puddingPoints = 0);
+
+            // Lógica oficial de Púdins de Sushi Go!
+            const puddingCounts = players.map(p => p.puddings);
+            const maxPuddings = Math.max(...puddingCounts);
+            const minPuddings = Math.min(...puddingCounts);
+
+            // 1. Quién tiene más púdins (+6 puntos a repartir)
+            if (maxPuddings > 0) {
+                const mostPuddingPlayers = players.filter(p => p.puddings === maxPuddings);
+                const bonus = Math.floor(6 / mostPuddingPlayers.length);
+                mostPuddingPlayers.forEach(p => p.puddingPoints += bonus);
+            }
+
+            // 2. Quién tiene menos púdins (-6 puntos a repartir). *No se aplica en partidas de 2 jugadores*
+            if (players.length > 2) {
+                const leastPuddingPlayers = players.filter(p => p.puddings === minPuddings);
+                // Si todos empatan con los mismos púdins, nadie pierde puntos
+                if (leastPuddingPlayers.length !== players.length) {
+                    const penalty = Math.floor(6 / leastPuddingPlayers.length);
+                    leastPuddingPlayers.forEach(p => p.puddingPoints -= penalty);
+                }
+            }
+
+            // Calcular totales finales
+            players.forEach(p => {
+                p.total = p.r1 + p.r2 + p.r3 + p.puddingPoints;
+            });
+
+            // Ordenar por puntuación (de mayor a menor)
+            const ranking = [...players].sort((a, b) => b.total - a.total);
+
+            // Mostrar resultados
+            const rankingList = document.getElementById('rankingList');
+            rankingList.innerHTML = '';
+
+            ranking.forEach((p, index) => {
+                let medal = index === 0 ? '👑 ' : `${index + 1}. `;
+                const div = document.createElement('div');
+                div.className = `flex justify-between p-3 rounded-xl border ${index === 0 ? 'bg-amber-100 border-amber-300 text-amber-900 text-lg' : 'bg-white border-slate-200'}`;
+                div.innerHTML = `
+                    <span>${medal}${p.name}</span>
+                    <span>${p.total} pts <size class="text-xs font-normal text-slate-400">(${p.r1 + p.r2 + p.r3} + ${p.puddingPoints > 0 ? '+' : ''}${p.puddingPoints} 🍮)</size></span>
+                `;
+                rankingList.appendChild(div);
+            });
+
+            document.getElementById('results').classList.remove('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
